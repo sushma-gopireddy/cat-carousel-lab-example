@@ -37,7 +37,7 @@ async function initialLoad(){
   }
 }
 
-initialLoad();
+//initialLoad();
 
 
 /**
@@ -54,7 +54,7 @@ initialLoad();
  * - Each new selection should clear, re-populate, and restart the Carousel.
  * - Add a call to this function to the end of your initialLoad function above to create the initial carousel.
  */
-
+/*
 breedSelect.addEventListener("change", async () => {
     clear();
     const selectedOption = breedSelect.options[breedSelect.selectedIndex];
@@ -76,6 +76,7 @@ breedSelect.addEventListener("change", async () => {
     let description = data[0].breeds[0].description;
     infoDump.innerHTML = description;
 });
+*/
 
 /**
  * 3. Fork your own sandbox, creating a new one named "JavaScript Axios Lab."
@@ -89,6 +90,60 @@ breedSelect.addEventListener("change", async () => {
  *   by setting a default header with your API key so that you do not have to
  *   send it manually with all of your requests! You can also set a default base URL!
  */
+
+async function initialLoadWithAxios(){
+  try {
+    const response = await axios.get("https://api.thecatapi.com/v1/breeds");
+    const data = response.data; 
+
+    for (let i = 0; i < data.length; i++) {
+      const newOption = document.createElement("option");
+      newOption.id = data[i].id;
+      newOption.value = data[i].name;
+      newOption.textContent = data[i].name;
+      breedSelect.appendChild(newOption);
+    }
+  } catch (error) {
+    console.error("Error fetching breeds:", error);
+  }
+}
+
+initialLoadWithAxios();
+
+breedSelect.addEventListener("change", async () => {
+  clear();
+
+  const selectedOption = breedSelect.options[breedSelect.selectedIndex];
+  const breed_id = selectedOption.id;
+
+  const url = "https://api.thecatapi.com/v1/images/search?breed_ids=" + breed_id;
+
+  try {
+    const response = await axios.get(url, {
+      headers: {
+        "x-api-key": API_KEY, 
+      },
+    });
+
+    const data = response.data;
+
+    for (let i = 0; i < data.length; i++) {
+      let src = data[i].url;
+      let alt = data[i].breeds[0].name;
+      let id = data[i].id;
+      let carouselItem = createCarouselItem(src, alt, id);
+      appendCarousel(carouselItem);
+      console.log(data[i]);
+    }
+
+    let description = data[0].breeds[0].description;
+    infoDump.innerHTML = description;
+  } catch (error) {
+    console.error("Error fetching cat images:", error);
+  }
+});
+
+
 /**
  * 5. Add axios interceptors to log the time between request and response to the console.
  * - Hint: you already have access to code that does this!
